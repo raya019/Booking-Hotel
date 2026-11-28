@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { CalendarDays, Users, Search } from '@lucide/vue'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
+import { toLocalDateString } from '@/shared/utils/format'
 
 const props = defineProps({
   /** 'hero' = kartu besar melayang di Beranda, 'compact' = strip filter di halaman Semua Kamar */
@@ -13,8 +14,9 @@ const props = defineProps({
 const route = useRoute()
 const router = useRouter()
 
-const today = new Date().toISOString().slice(0, 10)
-const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
+const now = new Date()
+const today = toLocalDateString(now)
+const tomorrow = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
 
 const checkIn = ref(route.query.checkIn || today)
 const checkOut = ref(route.query.checkOut || tomorrow)

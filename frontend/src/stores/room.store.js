@@ -51,6 +51,7 @@ export const useRoomStore = defineStore('room', {
     /** Section "Kamar Pilihan" di Beranda (limit 3) */
     async fetchFeaturedRooms() {
       this.loading.featured = true
+      this.error = null
       try {
         const { items } = await roomService.getList({ page: 1, limit: 3 })
         this.featuredRooms = items

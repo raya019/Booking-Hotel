@@ -1,13 +1,6 @@
-import { apiClient, refreshAccessToken } from '@/shared/services/http'
+import { API_ORIGIN, apiClient, refreshAccessToken } from '@/shared/services/http'
 import { clearAccessToken } from '@/shared/services/token-manager'
 import { API_PATHS } from '@/shared/constants/api'
-
-/**
- * Origin backend Spring Boot — dipakai KHUSUS untuk redirect penuh ke alur Google OAuth
- * (di luar prefix /api). Tidak lewat `apiClient` karena ini navigasi browser
- * (`window.location.href`), bukan panggilan Axios/AJAX biasa.
- */
-const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || 'http://localhost:8080'
 
 export const authService = {
   /**

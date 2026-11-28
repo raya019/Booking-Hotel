@@ -10,7 +10,7 @@ import { LoadingSpinner, ErrorBanner } from '@/shared/components/common'
 import { useRoomStore } from '@/stores/room.store'
 import { useBookingStore } from '@/stores/booking.store'
 import { useMidtransSnap } from '@/features/payments/composables/useMidtransSnap'
-import { formatCurrency, formatDate, nightsBetween } from '@/shared/utils/format'
+import { formatCurrency, formatDate, nightsBetween, toLocalDateString } from '@/shared/utils/format'
 import { getErrorMessage, getFieldErrors } from '@/shared/utils/error'
 
 const props = defineProps({ roomId: { type: String, required: true } })
@@ -21,12 +21,22 @@ const bookingStore = useBookingStore()
 const { pay } = useMidtransSnap()
 
 // GET /api/rooms/{id}
-onMounted(() => {
-  roomStore.fetchRoomDetail(props.roomId)
-})
+async function loadRoomDetail() {
+  try {
+    await roomStore.fetchRoomDetail(props.roomId)
+  } catch {
+    // Error disimpan di roomStore.error
+  }
+}
 
-const checkIn = computed(() => route.query.checkIn || new Date().toISOString().slice(0, 10))
-const checkOut = computed(() => route.query.checkOut || new Date(Date.now() + 86400000).toISOString().slice(0, 10))
+onMounted(loadRoomDetail)
+
+const now = new Date()
+const defaultCheckIn = toLocalDateString(now)
+const defaultCheckOut = toLocalDateString(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1))
+
+const checkIn = computed(() => route.query.checkIn || defaultCheckIn)
+const checkOut = computed(() => route.query.checkOut || defaultCheckOut)
 const adults = computed(() => Math.max(2, Number(route.query.adults) || 2))
 const children = computed(() => Math.max(0, Number(route.query.children) || 0))
 const totalGuests = computed(() => adults.value + children.value)
@@ -101,6 +111,11 @@ async function handleSubmit() {
     <h1 class="mb-6 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Booking &amp; Pembayaran</h1>
 
     <LoadingSpinner v-if="roomStore.loading.detail" min-height="24rem" />
+
+    <div v-else-if="roomStore.error" class="flex flex-col items-center gap-3 py-24 text-center">
+      <ErrorBanner :message="getErrorMessage(roomStore.error)" />
+      <Button variant="outline" @click="loadRoomDetail">Coba Lagi</Button>
+    </div>
 
     <div v-else-if="room" class="grid grid-cols-1 gap-8 lg:grid-cols-[1.5fr_1fr] lg:items-start">
       <!-- Form Data Tamu -->

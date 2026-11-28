@@ -60,7 +60,7 @@ services:
     restart: unless-stopped
     command:
       - "http"
-      - "http://backend:8080"
+      - "http://backend:8000"
     env_file:
       - ./backend/.env
     ports:

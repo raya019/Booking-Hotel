@@ -30,7 +30,7 @@ export function useOAuthCallback() {
     }
 
     // Bersihkan query param supaya tidak ke-trigger ulang saat halaman di-refresh manual
-    const { oauth2, ...restQuery } = route.query
+    const { oauth2: _oauth2, ...restQuery } = route.query
     router.replace({ path: route.path, query: restQuery })
   })
 }

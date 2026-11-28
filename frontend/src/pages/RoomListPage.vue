@@ -31,15 +31,19 @@ const filteredRooms = computed(() => {
 
 async function loadRooms() {
   activeFilter.value = 'Semua'
-  if (isSearchMode.value) {
-    await roomStore.searchRooms({
-      checkIn: route.query.checkIn,
-      checkOut: route.query.checkOut,
-      adults: adultsCount.value,
-      children: childrenCount.value,
-    })
-  } else {
-    await roomStore.fetchRoomList()
+  try {
+    if (isSearchMode.value) {
+      await roomStore.searchRooms({
+        checkIn: route.query.checkIn,
+        checkOut: route.query.checkOut,
+        adults: adultsCount.value,
+        children: childrenCount.value,
+      })
+    } else {
+      await roomStore.fetchRoomList()
+    }
+  } catch {
+    // Error disimpan di roomStore.error dan ditampilkan lewat ErrorBanner
   }
 }
 

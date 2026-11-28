@@ -6,7 +6,13 @@
  *    { message: "Validation Failed", errors: { fieldName: ["pesan error"] } }
  */
 export function getErrorMessage(error) {
-  const data = error?.response?.data
+  if (!error?.response) {
+    if (error?.code === 'ECONNABORTED') {
+      return 'Permintaan ke server melebihi batas waktu. Silakan coba lagi.'
+    }
+    return 'Tidak dapat terhubung ke server backend. Pastikan server Spring Boot sedang berjalan.'
+  }
+  const data = error.response.data
   if (typeof data?.errors === 'string' && data.errors) {
     return data.errors
   }

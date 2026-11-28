@@ -21,7 +21,7 @@ CREATE TABLE users (
 CREATE TABLE refresh_token (
     id              VARCHAR(36) NOT NULL DEFAULT gen_random_uuid()::varchar,
     user_id         VARCHAR(36) NOT NULL,
-    token           VARCHAR(255) NOT NULL,
+    token           TEXT NOT NULL,
     expired_at      TIMESTAMPTZ NOT NULL,
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at      TIMESTAMPTZ NOT NULL DEFAULT now(),

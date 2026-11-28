@@ -5,14 +5,14 @@ import { API_PATHS } from '@/shared/constants/api'
 
 /**
  * VITE_API_BASE_URL: base URL untuk semua endpoint ber-prefix /api.
- * Default langsung mengarah ke http://localhost:8080/api.
+ * Default langsung mengarah ke http://localhost:8000/api.
  */
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
-const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || 'http://localhost:8080'
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api'
+export const API_ORIGIN = import.meta.env.VITE_API_ORIGIN || 'http://localhost:8000'
 
 /**
  * Mengubah path relatif dari backend (mis. `/uploads/images/...` atau `/uploads/qrcodes/...`)
- * menjadi URL lengkap ke origin backend (`http://localhost:8080/...`).
+ * menjadi URL lengkap ke origin backend (`http://localhost:8000/...`).
  */
 export function resolveBackendUrl(path) {
   if (!path) return ''

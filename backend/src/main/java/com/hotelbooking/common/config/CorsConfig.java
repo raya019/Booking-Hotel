@@ -16,11 +16,11 @@ public class CorsConfig {
         var source = new UrlBasedCorsConfigurationSource();
         var config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.setAllowedOrigins(
-                List.of("http://localhost:5173", "http://localhost:8081"));
+        config.setAllowedOriginPatterns(
+                List.of("http://localhost:*", "http://127.0.0.1:*"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE",
+                "PATCH", "HEAD", "OPTIONS"));
         source.registerCorsConfiguration("/**", config);
 
         return new CorsFilter(source);

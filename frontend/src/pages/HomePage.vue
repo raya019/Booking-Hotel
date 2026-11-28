@@ -3,9 +3,11 @@ import { onMounted } from 'vue'
 import { ShieldCheck, QrCode, Wallet, Clock } from '@lucide/vue'
 import RoomSearchBar from '@/features/rooms/components/RoomSearchBar.vue'
 import RoomCard from '@/features/rooms/components/RoomCard.vue'
-import { LoadingSpinner } from '@/shared/components/common'
+import { Button } from '@/shared/components/ui/button'
+import { LoadingSpinner, ErrorBanner } from '@/shared/components/common'
 import { useRoomStore } from '@/stores/room.store'
 import { useOAuthCallback } from '@/features/auth/composables/useOAuthCallback'
+import { getErrorMessage } from '@/shared/utils/error'
 
 const roomStore = useRoomStore()
 
@@ -13,10 +15,16 @@ const roomStore = useRoomStore()
 // Google selalu redirect ke root, jadi ditangani di sini (Beranda).
 useOAuthCallback()
 
-// GET /api/rooms?limit=3 — API Contract 3.2, section "Kamar Pilihan"
-onMounted(() => {
-  roomStore.fetchFeaturedRooms()
-})
+// GET /api/rooms/search?limit=3 — section "Kamar Pilihan"
+async function loadFeaturedRooms() {
+  try {
+    await roomStore.fetchFeaturedRooms()
+  } catch {
+    // Error disimpan di roomStore.error dan ditampilkan lewat ErrorBanner
+  }
+}
+
+onMounted(loadFeaturedRooms)
 
 const features = [
   { icon: Clock, title: 'Booking Instan', desc: 'Pesan kamar dalam hitungan menit, konfirmasi langsung tampil.' },
@@ -77,8 +85,15 @@ const features = [
       </div>
 
       <LoadingSpinner v-if="roomStore.loading.featured" />
-      <div v-else class="grid grid-cols-1 gap-5 items-start sm:grid-cols-3">
+      <div v-else-if="roomStore.error" class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-12 text-center">
+        <ErrorBanner :message="getErrorMessage(roomStore.error)" />
+        <Button variant="outline" @click="loadFeaturedRooms">Coba Lagi</Button>
+      </div>
+      <div v-else-if="roomStore.featuredRooms.length" class="grid grid-cols-1 gap-5 items-start sm:grid-cols-3">
         <RoomCard v-for="room in roomStore.featuredRooms" :key="room.id" :room="room" :clickable="false" />
+      </div>
+      <div v-else class="rounded-xl border border-dashed border-border py-12 text-center text-muted-foreground">
+        Belum ada kamar tersedia saat ini.
       </div>
     </section>
   </div>

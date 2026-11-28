@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.hotelbooking.DTO.ApiResponseError;
 
 import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import jakarta.validation.ConstraintViolationException;
 
 @RestControllerAdvice
@@ -63,6 +64,15 @@ public class GlobalErrors {
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                                 .body(ApiResponseError.<String> builder()
                                                 .errors(e.getMessage())
+                                                .build());
+        }
+
+        @ExceptionHandler(JwtException.class)
+        public ResponseEntity<ApiResponseError<String>> jwtException(
+                        JwtException e) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                                .body(ApiResponseError.<String> builder()
+                                                .errors("invalid token")
                                                 .build());
         }
 

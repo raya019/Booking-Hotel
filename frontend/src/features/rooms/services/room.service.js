@@ -1,11 +1,14 @@
 import apiClient, { resolveBackendUrl } from '@/shared/services/http'
 import { API_PATHS } from '@/shared/constants/api'
-import { toLocalDateTimeParam } from '@/shared/utils/format'
+import { toLocalDateString, toLocalDateTimeParam } from '@/shared/utils/format'
 
 function getDefaultDates() {
-  const today = new Date().toISOString().slice(0, 10)
-  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
-  return { checkIn: today, checkOut: tomorrow }
+  const now = new Date()
+  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
+  return {
+    checkIn: toLocalDateString(now),
+    checkOut: toLocalDateString(tomorrow),
+  }
 }
 
 export const roomService = {

@@ -18,8 +18,12 @@ const router = useRouter()
 const roomStore = useRoomStore()
 
 // GET /api/rooms/{id}
-function loadDetail() {
-  roomStore.fetchRoomDetail(props.id)
+async function loadDetail() {
+  try {
+    await roomStore.fetchRoomDetail(props.id)
+  } catch {
+    // Error disimpan di roomStore.error dan ditampilkan lewat ErrorBanner
+  }
 }
 
 onMounted(loadDetail)

@@ -1,7 +1,7 @@
 /**
  * Daftar seluruh path endpoint API backend Spring Boot.
- * Path relatif terhadap `VITE_API_BASE_URL` (`http://localhost:8080/api`),
- * kecuali `AUTH.OAUTH2_GOOGLE` yang berada di root origin (`http://localhost:8080`).
+ * Path relatif terhadap `VITE_API_BASE_URL` (`http://localhost:8000/api`),
+ * kecuali `AUTH.OAUTH2_GOOGLE` yang berada di root origin (`http://localhost:8000`).
  */
 export const API_PATHS = {
   AUTH: {

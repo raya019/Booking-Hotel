@@ -20,7 +20,7 @@ import lombok.Setter;
 @Table(name = "refresh_token")
 public class RefreshToken extends BaseEntity {
 
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "TEXT")
     private String token;
 
     @Column(name = "expired_at")
