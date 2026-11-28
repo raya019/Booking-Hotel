@@ -1,0 +1,78 @@
+services:
+  postgres:
+    image: "postgres:16-alpine"
+    container_name: app-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hotel_booking
+      POSTGRES_USER: root123
+      POSTGRES_PASSWORD: root123
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U root123 -d hotel_booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: app-springboot
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      DB_PASSWORD: root123
+      DB_USERNAME: root123
+      DB_URL: jdbc:postgresql://postgres:5432/hotel_booking
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./backend/uploads:/app/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: app-vuejs
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: app-ngrok
+    restart: unless-stopped
+    command:
+      - "http"
+      - "http://backend:8080"
+    env_file:
+      - ./backend/.env
+    ports:
+      - "4040:4040"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+volumes:
+  pgdata:
+
+networks:
+  app-network:
+    driver: bridge
